@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ module.title }} - CyberMirror{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <h2>{{ module.title }}</h2>
+    <p>{{ module.description }}</p>
+    <p class="muted">The interactive scenario engine lands here in <strong>Milestone 6</strong>. 🚧</p>
+    <a href="{{ url_for('user_dashboard') }}" class="btn-primary full-width">Back to Dashboard</a>
+</div>
+{% endblock %}

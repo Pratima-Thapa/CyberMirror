@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - CyberMirror{% endblock %}
+
+{% block content %}
+<section class="dash-header">
+    <h1>Welcome back, {{ current_user.username }} 👋</h1>
+    <p>Reflect on your habits. You've completed <span class="accent">{{ completed }}</span> of {{ modules|length }} modules.</p>
+</section>
+
+<div class="module-grid">
+    {% for m in modules %}
+    <div class="module-card">
+        <div class="card-top">
+            <span class="pill">Module {{ '%02d'|format(loop.index) }}</span>
+            {% if m.id in results %}
+                <span class="status done">Completed · {{ results[m.id] }}</span>
+            {% else %}
+                <span class="status todo">Not started</span>
+            {% endif %}
+        </div>
+        <h3>{{ m.title }}</h3>
+        <p class="desc">{{ m.description }}</p>
+        <a href="{{ url_for('assessment', module_id=m.id) }}" class="btn-primary full-width">
+            {% if m.id in results %}Review{% else %}Start{% endif %}
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

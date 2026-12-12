@@ -1,0 +1,194 @@
+/* General Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #0a192f; /* Dark Navy Background */
+    color: #ffffff; /* White Text */
+    line-height: 1.6;
+}
+
+/* Navigation Bar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 50px;
+    background-color: #112240; /* Slightly lighter navy */
+    height: 70px; /* Fixed height so we can calculate the rest of the screen */
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #64ffda; /* Cyber teal/green accent */
+}
+
+.nav-links a {
+    color: #ffffff;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 16px;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: #007bff; /* Bright Blue */
+    color: white !important;
+    padding: 10px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+}
+
+/* Hero Section - THE FIX FOR THE EMPTY SPACE */
+.hero {
+    text-align: center;
+    padding: 20px;
+    
+    /* This makes the hero section fill the rest of the screen */
+    min-height: calc(100vh - 70px); /* 100% of Viewport Height minus the 70px Navbar */
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Centers content vertically */
+    align-items: center;     /* Centers content horizontally */
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+    color: #e6f1ff;
+    letter-spacing: 2px; /* Adds a little space between letters for that tech look */
+}
+
+.hero p {
+    font-size: 18px;
+    color: #8892b0; /* Light grey-blue for paragraphs */
+    max-width: 600px;
+    margin: 0 auto 30px auto;
+}
+/* Teal accent for the highlighted tagline word */
+.hero h1 .accent {
+    color: #64ffda;
+}
+/* Authentication Pages Styling */
+.auth-container {
+    background-color: #112240;
+    padding: 40px;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 400px;
+    margin: 100px auto; /* Centers the card */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    text-align: center;
+}
+
+.auth-container h2 {
+    color: #64ffda;
+    margin-bottom: 10px;
+}
+
+.auth-container p {
+    color: #8892b0;
+    margin-bottom: 30px;
+    font-size: 14px;
+}
+
+.form-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    color: #e6f1ff;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    background-color: #0a192f;
+    border: 1px solid #233554;
+    border-radius: 5px;
+    color: white;
+    font-size: 16px;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #64ffda;
+}
+
+.full-width {
+    width: 100%;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+.auth-footer {
+    margin-top: 20px !important;
+    margin-bottom: 0 !important;
+}
+
+.auth-footer a {
+    color: #64ffda;
+    text-decoration: none;
+}
+.flash-success { background-color: #28a745; color: white; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+.flash-danger { background-color: #dc3545; color: white; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+.flash-info { background-color: #17a2b8; color: white; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+.flash-wrap { max-width: 400px; margin: 10px auto 0 auto; }
+.form-error { color: #ff6b6b; font-size: 13px; margin-top: 5px; }
+.logo { text-decoration: none; }
+/* Dashboard */
+.dash-header { text-align:center; padding:40px 20px 10px; }
+.dash-header h1 { color:#e6f1ff; font-size:32px; margin-bottom:8px; }
+.dash-header p { color:#8892b0; }
+.accent { color:#64ffda; font-weight:bold; }
+.muted { color:#8892b0; }
+
+.module-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+    gap:24px;
+    max-width:1100px;
+    margin:30px auto 80px;
+    padding:0 24px;
+}
+.module-card {
+    background:#112240;
+    border:1px solid #233554;
+    border-radius:14px;
+    padding:24px;
+    display:flex;
+    flex-direction:column;
+    transition:transform .2s, border-color .2s, box-shadow .2s;
+}
+.module-card:hover {
+    transform:translateY(-5px);
+    border-color:#64ffda;
+    box-shadow:0 12px 30px rgba(0,0,0,.4);
+}
+.card-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.pill {
+    background:#0a192f; color:#64ffda; border:1px solid #233554;
+    padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold;
+}
+.status { font-size:12px; font-weight:bold; padding:4px 10px; border-radius:20px; }
+.status.todo { background:#233554; color:#8892b0; }
+.status.done { background:#14402b; color:#64ffda; }
+.module-card h3 { color:#e6f1ff; margin-bottom:10px; font-size:20px; }
+.module-card .desc { color:#8892b0; font-size:14px; flex-grow:1; margin-bottom:18px; }

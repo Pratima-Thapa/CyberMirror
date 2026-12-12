@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CyberMirror{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="logo">CyberMirror</a>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">Home</a>
+            
+            {% if current_user.is_authenticated %}
+                <!-- If logged in, show Dashboard and Logout -->
+                <a href="{{ url_for('user_dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn-primary"
+                   onclick="return confirm('Are you sure you want to log out?');">Logout</a>
+            {% else %}
+                <!-- If NOT logged in, ONLY show Login button if we are NOT on the login/register pages -->
+                {% if request.endpoint not in ['auth.login', 'auth.register'] %}
+                    <a href="{{ url_for('auth.login') }}" class="btn-primary">Login</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="flash-wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+
+</body>
+</html>
