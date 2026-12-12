@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# Secrets
+.env
+
+# Database (THIS is what leaked)
+*.db
+*.sqlite
+*.sqlite3
+
+# Flask instance folder
+instance/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
