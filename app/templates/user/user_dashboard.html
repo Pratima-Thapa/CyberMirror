@@ -20,9 +20,13 @@
         </div>
         <h3>{{ m.title }}</h3>
         <p class="desc">{{ m.description }}</p>
-        <a href="{{ url_for('assessment', module_id=m.id) }}" class="btn-primary full-width">
-            {% if m.id in results %}Review{% else %}Start{% endif %}
-        </a>
+        {% if m.id in results %}
+            <!-- If they have a score, link to the RESULTS page -->
+            <a href="{{ url_for('assessment_results', module_id=m.id) }}" class="btn-primary full-width">Review</a>
+        {% else %}
+            <!-- If no score, link to the QUIZ -->
+            <a href="{{ url_for('assessment', module_id=m.id) }}" class="btn-primary full-width">Start</a>
+        {% endif %}
     </div>
     {% endfor %}
 </div>
