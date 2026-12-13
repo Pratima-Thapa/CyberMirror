@@ -4,60 +4,92 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 from io import BytesIO
-from app.models import User, Module, AssessmentResult, UserAnswer, Scenario
+from app.models import User, Module, AssessmentResult, Scenario
 
 def generate_user_report(user):
     buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4, rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
+    doc = SimpleDocTemplate(buffer, pagesize=A4,
+                            rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
     styles = getSampleStyleSheet()
-    
-    # Custom styles
-    title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=24, textColor=colors.HexColor('#0a192f'), spaceAfter=12)
-    heading_style = ParagraphStyle('CustomHeading', parent=styles['Heading2'], fontSize=16, textColor=colors.HexColor('#112240'), spaceAfter=10)
-    
+
+    # --- CUSTOM STYLES (leftIndent=12 aligns paragraphs with table text) ---
+    title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'],
+                                 fontSize=22, textColor=colors.white, spaceAfter=6)
+    sub_style = ParagraphStyle('SubTitle', parent=styles['Normal'],
+                               fontSize=12, textColor=colors.black,
+                               leftIndent=12, spaceAfter=20)          # <-- BLACK + aligned
+    heading_style = ParagraphStyle('CustomHeading', parent=styles['Heading2'],
+                                   fontSize=14, textColor=colors.HexColor('#0a192f'),
+                                   leftIndent=12, spaceAfter=10)      # <-- aligned
+    cell_style = ParagraphStyle('Cell', parent=styles['Normal'], fontSize=11)
+    normal_style = styles['Normal']
+
     story = []
-    
-    # Header
-    story.append(Paragraph("CyberMirror Personal Risk Report", title_style))
-    story.append(Paragraph(f"Prepared for: <b>{user.username}</b> ({user.email})", styles['Normal']))
+
+    # --- BRANDED HEADER ---
+    header_data = [[Paragraph("CyberMirror Personal Risk Report", title_style)]]
+    header_table = Table(header_data, colWidths=[7*inch])
+    header_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#0a192f')),
+        ('TOPPADDING', (0, 0), (-1, -1), 20),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 20),
+        ('LEFTPADDING', (0, 0), (-1, -1), 12),
+        ('LINEBEFORE', (0, 0), (0, -1), 0, colors.white),   # kill any stray left line
+    ]))
+    story.append(header_table)
+
+    story.append(Paragraph(f"Prepared for: <b>{user.username}</b> ({user.email})", sub_style))
     story.append(Spacer(1, 0.3*inch))
-    
-    # Overall Score Calculation
+
+    # --- CALCULATIONS ---
     results = AssessmentResult.query.filter_by(user_id=user.id).all()
     total_score = sum(r.score for r in results)
     total_questions = sum(Scenario.query.filter_by(module_id=r.module_id).count() for r in results)
     overall_pct = round((total_score / total_questions) * 100) if total_questions else 0
-    
+
     if overall_pct >= 80: band = "Low Risk"
     elif overall_pct >= 50: band = "Medium Risk"
     else: band = "High Risk"
-    
-    story.append(Paragraph(f"<b>Overall Risk Level: {band} ({overall_pct}%)</b>", heading_style))
+
+    story.append(Paragraph(f"<b>Overall Risk Level:</b> {band} ({overall_pct}%)", heading_style))
     story.append(Spacer(1, 0.2*inch))
-    
-    # Module Breakdown Table
-    data = [['Module', 'Score', 'Status']]
+
+    # --- MODULE TABLE ---
+    data = [[Paragraph('<b>Module</b>', cell_style),
+             Paragraph('<b>Score</b>', cell_style),
+             Paragraph('<b>Status</b>', cell_style)]]
+
     for r in results:
         module = Module.query.get(r.module_id)
         total_q = Scenario.query.filter_by(module_id=r.module_id).count()
         pct = round((r.score / total_q) * 100)
-        status = "Pass" if pct >= 80 else ("Average" if pct >= 50 else "Needs Improvement")
-        data.append([module.title, f"{r.score}/{total_q} ({pct}%)", status])
-        
-    t = Table(data, colWidths=[3*inch, 1.5*inch, 2*inch])
+        if pct >= 80:
+            status_text = '<font color="#28a745"><b>Pass</b></font>'
+        elif pct >= 50:
+            status_text = '<font color="#fbbf24"><b>Average</b></font>'
+        else:
+            status_text = '<font color="#dc3545"><b>Needs Improvement</b></font>'
+        data.append([module.title, f"{r.score}/{total_q} ({pct}%)",
+                     Paragraph(status_text, cell_style)])
+
+    t = Table(data, colWidths=[3.5*inch, 1.5*inch, 2*inch])
     t.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#112240')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('GRID', (0, 0), (-1, -1), 1, colors.grey),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#233554')),
+        ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('TOPPADDING', (0, 0), (-1, -1), 12),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ('LEFTPADDING', (0, 0), (-1, -1), 12),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f4f6f9')]),
     ]))
     story.append(t)
-    story.append(Spacer(1, 0.3*inch))
-    
-    # Footer
-    story.append(Paragraph("<i>Generated by CyberMirror Assessment Engine.</i>", styles['Italic']))
-    
+    story.append(Spacer(1, 0.4*inch))
+
+    story.append(Paragraph("<i>Generated by CyberMirror Assessment Engine. Keep reflecting, recognizing and securing.</i>", styles['Italic']))
+
     doc.build(story)
     buffer.seek(0)
     return buffer
