@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Results - {{ module.title }}{% endblock %}
+
+{# This is the helper to get the full text of an option #}
+{% macro get_opt(scenario, letter) %}
+    {% if letter == 'A' %}{{ scenario.option_a }}
+    {% elif letter == 'B' %}{{ scenario.option_b }}
+    {% elif letter == 'C' %}{{ scenario.option_c }}
+    {% else %}{{ scenario.option_d }}
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+<div class="results-wrap">
+    <div class="results-hero">
+        <div class="score-circle">{{ score }}/{{ total }}</div>
+        <h2>{{ module.title }}</h2>
+        <span class="risk-badge {{ band_class }}">{{ band }}</span>
+        <p class="muted">Official score (first attempt): {{ score }} of {{ total }} ({{ pct }}%).</p>
+        
+        {% if is_retake %}
+            <p class="practice-note">📚 Your latest practice attempt: {{ latest }} of {{ total }}. <em>(Practice doesn't change your official score.)</em></p>
+        {% endif %}
+    </div>
+
+    <h3 class="review-title">Scenario Review</h3>
+    {% for item in review %}
+    <div class="review-item {{ 'ok' if item.is_correct else 'bad' }}">
+        <div class="review-q"><strong>Q:</strong> {{ item.s.scenario_text }}</div>
+        
+        {% if item.is_correct %}
+            <!-- If they got it right, just show the green box -->
+            <div class="review-option correct">
+                <strong>{{ item.a.selected_option }}.</strong> {{ get_opt(item.s, item.a.selected_option) }}
+                <span class="option-badge correct-badge">✓ Correct</span>
+            </div>
+        {% else %}
+            <!-- If they got it wrong, show red (theirs) and green (correct) -->
+            <div class="review-option chosen">
+                <strong>{{ item.a.selected_option }}.</strong> {{ get_opt(item.s, item.a.selected_option) }}
+                <span class="option-badge chosen-badge">Your answer</span>
+            </div>
+            <div class="review-option correct">
+                <strong>{{ item.s.correct_option }}.</strong> {{ get_opt(item.s, item.s.correct_option) }}
+                <span class="option-badge correct-badge">✓ Correct</span>
+            </div>
+        {% endif %}
+        
+        <div class="review-exp">{{ item.s.explanation_correct }}</div>
+    </div>
+    {% endfor %}
+
+    <div class="results-actions">
+        <a href="{{ url_for('user_dashboard') }}" class="btn-primary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

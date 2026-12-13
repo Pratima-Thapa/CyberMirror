@@ -14,12 +14,20 @@
             <a href="{{ url_for('home') }}">Home</a>
             
             {% if current_user.is_authenticated %}
-                <!-- If logged in, show Dashboard and Logout -->
-                <a href="{{ url_for('user_dashboard') }}">Dashboard</a>
+                <!-- SMART NAV: Admins see Admin Panel, Users see Dashboard -->
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin Panel</a>
+                {% else %}
+                    <a href="{{ url_for('user_dashboard') }}" class="nav-link">Dashboard</a>
+                {% endif %}
+                
+                <form method="POST" action="{{ url_for('wipe_progress') }}" class="nav-reset-form" onsubmit="return confirm('Are you SURE? This will wipe ALL your progress!');">
+                    <button type="submit">Reset Progress</button>
+                </form>
+
                 <a href="{{ url_for('auth.logout') }}" class="btn-primary"
                    onclick="return confirm('Are you sure you want to log out?');">Logout</a>
             {% else %}
-                <!-- If NOT logged in, ONLY show Login button if we are NOT on the login/register pages -->
                 {% if request.endpoint not in ['auth.login', 'auth.register'] %}
                     <a href="{{ url_for('auth.login') }}" class="btn-primary">Login</a>
                 {% endif %}

@@ -1,11 +1,73 @@
 {% extends "base.html" %}
 {% block title %}{{ module.title }} - CyberMirror{% endblock %}
 
+{% macro opt_text(letter) %}{% if letter == 'A' %}{{ scenario.option_a }}{% elif letter == 'B' %}{{ scenario.option_b }}{% elif letter == 'C' %}{{ scenario.option_c }}{% else %}{{ scenario.option_d }}{% endif %}{% endmacro %}
+
 {% block content %}
-<div class="auth-container">
-    <h2>{{ module.title }}</h2>
-    <p>{{ module.description }}</p>
-    <p class="muted">The interactive scenario engine lands here in <strong>Milestone 6</strong>. 🚧</p>
-    <a href="{{ url_for('user_dashboard') }}" class="btn-primary full-width">Back to Dashboard</a>
+<div class="assessment-container">
+    <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width: {{ ((idx + 1) / total) * 100 }}%"></div>
+    </div>
+    <p class="progress-text">Question {{ idx + 1 }} of {{ total }}</p>
+
+    {% if feedback %}
+        <div class="feedback-box {{ 'success' if feedback.is_correct else 'danger' }}">
+            <h3>{{ "Correct! 🎉" if feedback.is_correct else "Not quite! 🛑" }}</h3>
+
+            <div class="feedback-question">
+                <strong>Q:</strong> {{ scenario.scenario_text }}
+            </div>
+
+            {% if feedback.is_correct %}
+                <!-- They were right: one green box with full text -->
+                <div class="feedback-option correct">
+                    <strong>{{ feedback.selected }}.</strong> {{ opt_text(feedback.selected) }}
+                    <span class="option-badge correct-badge">✓ Correct</span>
+                </div>
+            {% else %}
+                <!-- They were wrong: red box (their pick) + green box (the right one) -->
+                <div class="feedback-option chosen">
+                    <strong>{{ feedback.selected }}.</strong> {{ opt_text(feedback.selected) }}
+                    <span class="option-badge chosen-badge">Your answer</span>
+                </div>
+                <div class="feedback-option correct">
+                    <strong>{{ scenario.correct_option }}.</strong> {{ opt_text(scenario.correct_option) }}
+                    <span class="option-badge correct-badge">✓ Correct</span>
+                </div>
+            {% endif %}
+
+            <p class="feedback-message">{{ feedback.message }}</p>
+            {% if idx + 1 >= total %}
+                <a href="{{ url_for('assessment', module_id=module.id, next=1) }}" class="btn-primary">View Results</a>
+            {% else %}
+                <a href="{{ url_for('assessment', module_id=module.id, next=1) }}" class="btn-primary">Next Question</a>
+            {% endif %} 
+        </div>
+    {% else %}
+        <div class="scenario-card">
+            <h2>{{ scenario.scenario_text }}</h2>
+            <form method="POST">
+                <div class="options-grid">
+                    <label class="option-card">
+                        <input type="radio" name="selected_option" value="A" required>
+                        <span class="option-text"><strong>A.</strong> {{ scenario.option_a }}</span>
+                    </label>
+                    <label class="option-card">
+                        <input type="radio" name="selected_option" value="B" required>
+                        <span class="option-text"><strong>B.</strong> {{ scenario.option_b }}</span>
+                    </label>
+                    <label class="option-card">
+                        <input type="radio" name="selected_option" value="C" required>
+                        <span class="option-text"><strong>C.</strong> {{ scenario.option_c }}</span>
+                    </label>
+                    <label class="option-card">
+                        <input type="radio" name="selected_option" value="D" required>
+                        <span class="option-text"><strong>D.</strong> {{ scenario.option_d }}</span>
+                    </label>
+                </div>
+                <button type="submit" class="btn-primary full-width">Submit Answer</button>
+            </form>
+        </div>
+    {% endif %}
 </div>
 {% endblock %}

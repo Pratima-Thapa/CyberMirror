@@ -1,27 +1,22 @@
-<!DOCTYPE html>
-<html lang="en">
 {% extends "base.html" %}
-    {% block title %}CyberMirror - Reflect. Recognize. Secure.{% endblock %}
+{% block title %}CyberMirror - Reflect. Recognize. Secure.{% endblock %}
 
-    {% block content %}
-    <header class="hero">
-        <h1>Reflect · <span class="accent">Recognize</span> · Secure</h1>
-        <p>Discover your personal cybersecurity risks through interactive scenarios and protect your digital life.</p>
+{% block content %}
+<header class="hero">
+    <h1>Reflect · <span class="accent">Recognize</span> · Secure</h1>
+    <p>Discover your personal cybersecurity risks through interactive scenarios and protect your digital life.</p>
+    
+    <!-- SMART BUTTON LOGIC -->
+    {% if current_user.is_authenticated %}
+        {% if current_user.is_admin %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn-primary">Go to Admin Panel</a>
+        {% else %}
+            <a href="{{ url_for('user_dashboard') }}" class="btn-primary">Go to Dashboard</a>
+        {% endif %}
+    {% else %}
         <a href="{{ url_for('auth.register') }}" class="btn-primary">Start Your Assessment</a>
-    </header>
-    {% endblock %}
-<body>
+    {% endif %}
+    <!-- END SMART BUTTON -->
 
-    <!-- Navigation Bar -->
-    <nav class="navbar">
-        <div class="logo">CyberMirror</div>
-        <div class="nav-links">
-            <!-- Home now uses the proper Flask route -->
-            <a href="{{ url_for('home') }}">Home</a>
-            <!-- Placeholder: becomes url_for('auth.login') in Milestone 3 -->
-            <a href="{{ url_for('auth.login') }}" class="btn-primary">Login</a>
-        </div>
-    </nav>
-
-</body>
-</html>
+</header>
+{% endblock %}

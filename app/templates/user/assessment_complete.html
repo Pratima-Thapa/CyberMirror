@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Module Complete - CyberMirror{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <h2>Module Complete! 🏁</h2>
+    <p>You have finished all scenarios for <strong>{{ module.title }}</strong>.</p>
+    <p class="muted">Your personalized risk report and score will be generated in Milestone 7.</p>
+    <a href="{{ url_for('user_dashboard') }}" class="btn-primary full-width">Back to Dashboard</a>
+</div>
+{% endblock %}
