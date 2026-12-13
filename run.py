@@ -2,6 +2,8 @@ from flask import render_template, abort, request, session, redirect, url_for
 from flask_login import login_required, current_user
 from app import create_app, db
 from app.models import User, Module, Scenario, AssessmentResult, UserAnswer
+from flask import send_file
+from app.pdf_generator import generate_user_report
 
 app = create_app()
 
@@ -149,6 +151,19 @@ def wipe_progress():
     from flask import flash
     flash('All progress wiped! You can start fresh from Module 1.', 'success')
     return redirect(url_for('user_dashboard'))
+
+@app.route('/download-report')
+@login_required
+def download_report():
+    # Only allow download if they finished all 6 modules
+    completed = AssessmentResult.query.filter_by(user_id=current_user.id).count()
+    if completed < 6:
+        from flask import flash
+        flash("Complete all 6 modules to generate your full report.", "danger")
+        return redirect(url_for('user_dashboard'))
+        
+    pdf_buffer = generate_user_report(current_user)
+    return send_file(pdf_buffer, as_attachment=True, download_name=f'CyberMirror_Report_{current_user.username}.pdf', mimetype='application/pdf')
 
 with app.app_context():
     db.create_all()

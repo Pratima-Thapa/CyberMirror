@@ -5,6 +5,9 @@
 <section class="dash-header">
     <h1>Welcome back, {{ current_user.username }} 👋</h1>
     <p>Reflect on your habits. You've completed <span class="accent">{{ completed }}</span> of {{ modules|length }} modules.</p>
+    {% if completed == 6 %}
+        <a href="{{ url_for('download_report') }}" class="btn-primary" style="margin-top: 20px; display: inline-block;">📄 Download Final Risk Report</a>
+    {% endif %}
 </section>
 
 <div class="module-grid">

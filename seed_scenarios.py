@@ -24,7 +24,7 @@ scenarios_data = [
         "opt_c": "Using 'Password123!' because it has numbers and symbols.",
         "opt_d": "Using the same password you use for your email but adding a '!' at the end.",
         "correct": "B",
-        "exp_correct": "Long passphrases made of random words are hard for computers to crack but easy for humans to remember. This is a recommended security control.",
+        "exp_correct": "Long passphrases made of random words are hard for computers to crack but easy for humans to remember. This is a recommended security control. But Coffee-Train-Galaxy-Blue! is an example don't exactly use it",
         "exp_incorrect": "Short passwords, common patterns, or slight variations of old passwords are easily guessed by modern hacking tools."
     },
     {

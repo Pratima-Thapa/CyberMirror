@@ -223,7 +223,7 @@ body {
 .badge-user { background:#233554; color:#8892b0; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:bold; }
 /* Assessment Quiz Styles */
 .assessment-container {
-    max-width: 800px;
+    max-width: 1300px;
     margin: 40px auto;
     padding: 0 20px;
 }
@@ -247,7 +247,7 @@ body {
 }
 .scenario-card {
     background: #112240;
-    padding: 30px;
+    padding: 45px;
     border-radius: 12px;
     border: 1px solid #233554;
 }
@@ -284,7 +284,7 @@ body {
 }
 .option-text {
     color: #e6f1ff;
-    font-size: 16px;
+    font-size: 15px;
 }
 .feedback-box {
     padding: 30px;
@@ -450,3 +450,13 @@ body {
     background: #dc3545;
     color: white;
 }
+/* Two-column quiz layout */
+.assessment-layout { display: grid; 
+    grid-template-columns: 280px 2fr; /* Made the image column wider (was 300px) */
+    gap: 40px; 
+    align-items: center; }
+.assessment-visual img { width: 100%; height: auto; border-radius: 14px; border: 1px solid #233554; display: block; }
+.visual-placeholder { width: 100%; aspect-ratio: 4 / 3; background: #0a192f; border: 1px solid #233554;
+    border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 64px; }
+/* Stack on mobile so the image sits on top */
+@media (max-width: 768px) { .assessment-layout { grid-template-columns: 1fr; } }

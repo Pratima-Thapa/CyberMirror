@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ module.title }} - CyberMirror{% endblock %}
 
-{% macro opt_text(letter) %}{% if letter == 'A' %}{{ scenario.option_a }}{% elif letter == 'B' %}{{ scenario.option_b }}{% elif letter == 'C' %}{{ scenario.option_c }}{% else %}{{ scenario.option_d }}{% endif %}{% endmacro %}
+{% macro get_opt(s, letter) %}
+    {% if letter == 'A' %}{{ s.option_a }}
+    {% elif letter == 'B' %}{{ s.option_b }}
+    {% elif letter == 'C' %}{{ s.option_c }}
+    {% else %}{{ s.option_d }}
+    {% endif %}
+{% endmacro %}
 
 {% block content %}
 <div class="assessment-container">
@@ -10,64 +16,60 @@
     </div>
     <p class="progress-text">Question {{ idx + 1 }} of {{ total }}</p>
 
-    {% if feedback %}
-        <div class="feedback-box {{ 'success' if feedback.is_correct else 'danger' }}">
-            <h3>{{ "Correct! 🎉" if feedback.is_correct else "Not quite! 🛑" }}</h3>
+    <div class="assessment-layout">
+        <div class="assessment-visual">
+            {% if scenario.image_filename %}
+                <img src="{{ url_for('static', filename='images/' + scenario.image_filename) }}"
+                     alt="Illustration for {{ module.title }}">
+            {% else %}
+                <div class="visual-placeholder">🔐</div>
+            {% endif %}
+        </div>
 
-            <div class="feedback-question">
-                <strong>Q:</strong> {{ scenario.scenario_text }}
-            </div>
+        <div class="assessment-main">
+            {% if feedback %}
+                <div class="feedback-box {{ 'success' if feedback.is_correct else 'danger' }}">
+                    <h3>{{ "Correct! 🎉" if feedback.is_correct else "Not quite! 🛑" }}</h3>
+                    <div class="feedback-question"><strong>Q:</strong> {{ scenario.scenario_text }}</div>
 
-            {% if feedback.is_correct %}
-                <!-- They were right: one green box with full text -->
-                <div class="feedback-option correct">
-                    <strong>{{ feedback.selected }}.</strong> {{ opt_text(feedback.selected) }}
-                    <span class="option-badge correct-badge">✓ Correct</span>
+                    {% if feedback.is_correct %}
+                        <div class="feedback-option correct">
+                            <strong>{{ feedback.selected }}.</strong> {{ get_opt(scenario, feedback.selected) }}
+                            <span class="option-badge correct-badge">✓ Correct</span>
+                        </div>
+                    {% else %}
+                        <div class="feedback-option chosen">
+                            <strong>{{ feedback.selected }}.</strong> {{ get_opt(scenario, feedback.selected) }}
+                            <span class="option-badge chosen-badge">Your answer</span>
+                        </div>
+                        <div class="feedback-option correct">
+                            <strong>{{ scenario.correct_option }}.</strong> {{ get_opt(scenario, scenario.correct_option) }}
+                            <span class="option-badge correct-badge">✓ Correct</span>
+                        </div>
+                    {% endif %}
+
+                    <p class="feedback-message">{{ feedback.message }}</p>
+                    <a href="{{ url_for('assessment', module_id=module.id, next=1) }}" class="btn-primary">
+                        {% if idx + 1 >= total %}View Results{% else %}Next Question{% endif %}
+                    </a>
                 </div>
             {% else %}
-                <!-- They were wrong: red box (their pick) + green box (the right one) -->
-                <div class="feedback-option chosen">
-                    <strong>{{ feedback.selected }}.</strong> {{ opt_text(feedback.selected) }}
-                    <span class="option-badge chosen-badge">Your answer</span>
-                </div>
-                <div class="feedback-option correct">
-                    <strong>{{ scenario.correct_option }}.</strong> {{ opt_text(scenario.correct_option) }}
-                    <span class="option-badge correct-badge">✓ Correct</span>
+                <div class="scenario-card">
+                    <h2>{{ scenario.scenario_text }}</h2>
+                    <form method="POST">
+                        <div class="options-grid">
+                            {% for letter in ['A','B','C','D'] %}
+                            <label class="option-card">
+                                <input type="radio" name="selected_option" value="{{ letter }}" required>
+                                <span class="option-text"><strong>{{ letter }}.</strong> {{ get_opt(scenario, letter) }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn-primary full-width">Submit Answer</button>
+                    </form>
                 </div>
             {% endif %}
-
-            <p class="feedback-message">{{ feedback.message }}</p>
-            {% if idx + 1 >= total %}
-                <a href="{{ url_for('assessment', module_id=module.id, next=1) }}" class="btn-primary">View Results</a>
-            {% else %}
-                <a href="{{ url_for('assessment', module_id=module.id, next=1) }}" class="btn-primary">Next Question</a>
-            {% endif %} 
         </div>
-    {% else %}
-        <div class="scenario-card">
-            <h2>{{ scenario.scenario_text }}</h2>
-            <form method="POST">
-                <div class="options-grid">
-                    <label class="option-card">
-                        <input type="radio" name="selected_option" value="A" required>
-                        <span class="option-text"><strong>A.</strong> {{ scenario.option_a }}</span>
-                    </label>
-                    <label class="option-card">
-                        <input type="radio" name="selected_option" value="B" required>
-                        <span class="option-text"><strong>B.</strong> {{ scenario.option_b }}</span>
-                    </label>
-                    <label class="option-card">
-                        <input type="radio" name="selected_option" value="C" required>
-                        <span class="option-text"><strong>C.</strong> {{ scenario.option_c }}</span>
-                    </label>
-                    <label class="option-card">
-                        <input type="radio" name="selected_option" value="D" required>
-                        <span class="option-text"><strong>D.</strong> {{ scenario.option_d }}</span>
-                    </label>
-                </div>
-                <button type="submit" class="btn-primary full-width">Submit Answer</button>
-            </form>
-        </div>
-    {% endif %}
+    </div>
 </div>
 {% endblock %}
